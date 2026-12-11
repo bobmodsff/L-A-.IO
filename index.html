@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="L A .IO - uma arena de batalha arcade para navegador.">
+  <title>L A .IO</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+  <canvas id="game" aria-label="Arena do jogo L A .IO"></canvas>
+
+  <div id="hud" class="hud hidden">
+    <div class="top-left">
+      <div class="brand-mini">L A <span>.IO</span></div>
+      <div class="stat-row">
+        <span id="levelLabel">NÍVEL 1</span>
+        <span id="scoreLabel">0 XP</span>
+      </div>
+      <div class="xp-track"><div id="xpFill"></div></div>
+    </div>
+
+    <div class="top-center">
+      <div class="leaderboard">
+        <div class="leader-title">LÍDERES</div>
+        <ol id="leaderboard"></ol>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button id="muteButton" class="icon-button" type="button" aria-label="Ativar ou desativar som">🔊</button>
+      <button id="pauseButton" class="icon-button" type="button" aria-label="Pausar jogo">Ⅱ</button>
+    </div>
+
+    <section id="chatPanel" class="chat-panel" aria-label="Chat da partida">
+      <div class="chat-heading">
+        <span>CHAT DA ARENA</span>
+        <button id="chatToggle" type="button" aria-label="Recolher chat">−</button>
+      </div>
+      <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+      <div id="quickMessages" class="quick-messages">
+        <button type="button" data-message="Boa partida!">BOA!</button>
+        <button type="button" data-message="Você não vai me pegar!">CORRA!</button>
+        <button type="button" data-message="Essa arena é minha!">MINHA!</button>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" maxlength="80" autocomplete="off" placeholder="Mandar mensagem..." aria-label="Mensagem para o chat">
+        <button type="submit" aria-label="Enviar mensagem">➤</button>
+      </form>
+    </section>
+
+    <div class="bottom-left">
+      <div class="status-chip"><span class="pulse"></span><span id="statusText">Arena ativa</span></div>
+      <div id="healthBar" class="health-track"><div id="healthFill"></div></div>
+    </div>
+
+    <div id="upgradePanel" class="upgrade-panel hidden">
+      <div class="upgrade-heading">
+        <div>
+          <span class="eyebrow">EVOLUÇÃO</span>
+          <strong>Melhore seu tanque</strong>
+        </div>
+        <span id="pointsLabel" class="points">0 pontos</span>
+      </div>
+      <div id="upgradeGrid" class="upgrade-grid"></div>
+    </div>
+
+    <div id="mobileControls" class="mobile-controls">
+      <div id="joystick" class="joystick"><div id="joystickKnob" class="joystick-knob"></div></div>
+      <div id="aimJoystick" class="aim-joystick" aria-label="Analógico para mirar e atirar">
+        <div class="aim-crosshair">◎</div>
+        <div id="aimKnob" class="aim-knob"></div>
+        <span>ATIRAR</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="menu" class="menu-screen">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <section class="hero menu-hero">
+      <div class="logo" aria-label="L A ponto IO">
+        <span class="logo-l">L</span><span class="logo-a">A</span><span class="logo-dot">.</span><span class="logo-io">IO</span>
+      </div>
+      <p class="tagline">DOMINE A ARENA</p>
+
+      <div class="name-card">
+        <label for="playerName">SEU CODINOME</label>
+        <input id="playerName" maxlength="16" autocomplete="nickname" value="PLAYER" spellcheck="false" aria-describedby="nameHint">
+        <small id="nameHint">Seu nome fica salvo neste celular.</small>
+      </div>
+
+      <div class="mode-tabs" role="group" aria-label="Modo de jogo">
+        <button class="mode-tab active" type="button" data-mode="offline"><b>JOGAR</b><small>OFFLINE</small></button>
+        <button class="mode-tab" type="button" data-mode="online"><b>ONLINE</b><small>BETA</small></button>
+      </div>
+
+      <button id="playButton" class="play-button" type="button">
+        <span>ENTRAR NA ARENA</span>
+        <small id="playModeLabel">MODO OFFLINE</small>
+      </button>
+
+      <nav class="menu-actions" aria-label="Menu do jogo">
+        <button id="audioMenuButton" type="button"><span>♪</span><b>AUDIO</b></button>
+        <button id="controlsMenuButton" type="button"><span>◎</span><b>CONTROLES</b></button>
+        <button id="exitButton" type="button"><span>×</span><b>SAIR</b></button>
+      </nav>
+    </section>
+    <footer>Construído para navegador • PWA offline</footer>
+  </main>
+
+  <div id="settingsOverlay" class="overlay hidden">
+    <section class="modal-card settings-card">
+      <div class="settings-heading">
+        <div>
+          <span class="eyebrow">CONFIGURAÇÕES</span>
+          <h2 id="settingsTitle">Áudio</h2>
+        </div>
+        <button id="closeSettingsButton" class="close-button" type="button" aria-label="Fechar configurações">×</button>
+      </div>
+
+      <div id="audioSettings" class="settings-content">
+        <button class="setting-row" type="button" data-setting="music">
+          <span><b>MÚSICA</b><small>Ambiente da arena</small></span>
+          <span id="musicToggle" class="toggle on"><i></i></span>
+        </button>
+        <button class="setting-row" type="button" data-setting="effects">
+          <span><b>EFEITOS</b><small>Tiros, impactos e evoluções</small></span>
+          <span id="effectsToggle" class="toggle on"><i></i></span>
+        </button>
+      </div>
+
+      <div id="controlSettings" class="settings-content hidden">
+        <button class="control-option active" type="button" data-control="dual">
+          <span class="control-icon">◎ ◎</span>
+          <span><b>DUAL ANALÓGICO</b><small>Um para andar, outro para mirar e atirar</small></span>
+        </button>
+        <button class="control-option" type="button" data-control="auto">
+          <span class="control-icon">◎ ✦</span>
+          <span><b>AUTO-MIRA</b><small>Mira automática e tiro pelo analógico direito</small></span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="introOverlay" class="intro-overlay hidden" aria-live="polite">
+    <div class="intro-lines"></div>
+    <section class="intro-content">
+      <span id="introStep" class="eyebrow">INICIANDO ARENA</span>
+      <div id="introIcon" class="intro-icon">L A</div>
+      <h1 id="introTitle">DOMINE O CAMPO</h1>
+      <p id="introText">Colete energia, destrua formas e supere os tanques da arena.</p>
+      <div class="intro-progress"><i id="introProgress"></i></div>
+    </section>
+  </div>
+
+  <div id="orientationOverlay" class="overlay hidden">
+    <section class="modal-card orientation-card">
+      <div class="phone-rotate">▯</div>
+      <span class="eyebrow">MELHOR EXPERIÊNCIA</span>
+      <h2>Deite seu celular</h2>
+      <p>O jogo foi pensado para tela horizontal. Permita a orientação e aproveite toda a arena.</p>
+      <button id="orientationButton" class="play-button compact" type="button"><span>PERMITIR TELA DEITADA</span></button>
+      <button id="orientationContinue" class="text-button" type="button">CONTINUAR ASSIM MESMO</button>
+    </section>
+  </div>
+
+  <div id="pauseOverlay" class="overlay hidden">
+    <section class="modal-card">
+      <span class="eyebrow">JOGO PAUSADO</span>
+      <h2>Respire. Recarregue.</h2>
+      <p>A arena continuará esperando por você.</p>
+      <button id="resumeButton" class="play-button compact" type="button"><span>CONTINUAR</span></button>
+    </section>
+  </div>
+
+  <div id="gameOver" class="overlay hidden">
+    <section class="modal-card">
+      <span class="eyebrow danger">TANQUE DESTRUÍDO</span>
+      <h2 id="finalScore">0 XP</h2>
+      <p id="finalMessage">Você caiu na arena.</p>
+      <button id="restartButton" class="play-button compact" type="button"><span>JOGAR NOVAMENTE</span></button>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=4" defer></script>
+</body>
+</html>
